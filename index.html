@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LumenSound · Sound & Light Rooms</title>
+  <meta name="description" content="LumenSound — живые звуковые комнаты: вода, тишина, дыхание, свет. Мини-SPA для встраивания в Google Sites." />
+  <style>
+    :root{
+      /* LAWS tokens */
+      --bg:#0B0B0E; --deep:#121216;
+      --gold1:#F8E3B8; --gold2:#F5D39C;
+      --mist1:#CBE7E2; --mist2:#A5D8D1;
+      --text:#ECECEC; --text2:#E6E6E6;
+      --card:#14181a; --stroke:rgba(165,216,209,.35);
+      --fade:rgba(255,255,255,.06);
+    }
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:"DejaVu Sans", system-ui, Segoe UI, Roboto, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+    .wrap{min-height:100%; display:flex; align-items:center; justify-content:center; padding:32px}
+    /* Background breath */
+    .bg-breath:before,.bg-breath:after{
+      content:""; position:fixed; inset:-20%;
+      background:
+        radial-gradient(40% 30% at 20% 25%, rgba(165,216,209,.16), transparent 60%),
+        radial-gradient(55% 35% at 80% 20%, rgba(203,231,226,.12), transparent 70%),
+        radial-gradient(60% 45% at 50% 100%, rgba(245,211,156,.08), transparent 70%);
+      animation:glow 13s ease-in-out infinite; pointer-events:none; z-index:-1;
+    }
+    .bg-breath:after{animation-duration:19s; mix-blend-mode:screen; opacity:.6}
+    @keyframes glow{0%{opacity:.55}50%{opacity:.92}100%{opacity:.55}}
+
+    /* Card */
+    .card{
+      width:min(1100px,100%);
+      border:1px solid var(--stroke);
+      border-radius:18px; background:linear-gradient(180deg,#0e1014 0%, #0b0d11 100%);
+      box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 0 1px var(--fade) inset;
+      overflow:hidden;
+    }
+    header{
+      padding:18px 22px; display:flex; align-items:center; gap:14px;
+      border-bottom:1px solid rgba(255,255,255,.06); background:linear-gradient(90deg,#0f1218,#0c0f15);
+    }
+    .logo{display:inline-flex; align-items:center; gap:12px; text-decoration:none; color:var(--text)}
+    .orb{width:26px;height:26px;border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, var(--gold1), rgba(245,211,156,.35) 55%, transparent 60%); box-shadow:0 0 40px rgba(245,211,156,.25);
+      flex:0 0 auto;
+    }
+    .brand{font-weight:700; letter-spacing:.3px}
+    .muted{color:#cfd8d7; opacity:.85; font-size:.95rem}
+
+    /* Views */
+    .view{display:none}
+    .view.active{display:block}
+
+    /* HUB (Mandir) */
+    .hub{display:grid; grid-template-columns:1fr 380px; gap:22px; padding:22px}
+    .hub .hero{
+      padding:22px; border:1px solid rgba(255,255,255,.06); border-radius:16px;
+      background:
+        radial-gradient(1200px 700px at 70% 10%, #15171a 0%, #111317 45%, var(--deep) 100%),
+        linear-gradient(180deg, rgba(165,216,209,.06), rgba(203,231,226,.02));
+      text-align:left;
+    }
+    .title{
+      font-size: clamp(28px, 4.8vw, 44px);
+      line-height:1.06; margin:2px 0 8px;
+      background:linear-gradient(90deg,var(--gold1),var(--gold2)); -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .eyebrow{font-size:13px; letter-spacing:.18em; color:var(--mist1); margin:0 0 6px}
+    .desc{color:var(--text2); max-width:62ch; line-height:1.6; margin:0 0 12px}
+    .cta-row{display:flex; gap:10px; flex-wrap:wrap}
+    .btn{
+      display:inline-block; padding:10px 14px; border-radius:12px; text-decoration:none; cursor:pointer; user-select:none;
+      background:linear-gradient(90deg,var(--gold1),var(--gold2)); color:#0b0b0e; font-weight:700; border:1px solid rgba(245,211,156,.4);
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(245,211,156,.25)}
+    .btn.ghost{background:transparent; color:var(--mist1); border-color:var(--stroke); font-weight:600}
+
+    /* Petals grid */
+    .petals{
+      display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:22px;
+    }
+    .petal{
+      border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:14px 16px;
+      background:#0f1317; position:relative; overflow:hidden; cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .petal:hover{transform:translateY(-2px); box-shadow:0 16px 36px rgba(0,0,0,.35); border-color:var(--stroke)}
+    .petal h3{margin:0 0 6px}
+    .petal small{color:#cfd8d7; opacity:.85}
+    .petal .glow{
+      content:""; position:absolute; inset:-20%;
+      background:radial-gradient(60% 45% at 50% 100%, rgba(203,231,226,.10), transparent 70%);
+      animation:glow 16s ease-in-out infinite;
+      pointer-events:none; mix-blend-mode:screen; opacity:.6;
+    }
+    .tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:.8rem; color:#091014; background:linear-gradient(90deg,var(--gold1),var(--gold2)); margin-left:8px}
+
+    /* ROOM */
+    .room{
+      padding:22px; display:grid; grid-template-columns:1fr 420px; gap:22px;
+      background:
+        radial-gradient(1200px 700px at 70% 10%, #15171a 0%, #111317 45%, var(--deep) 100%),
+        linear-gradient(180deg, rgba(165,216,209,.06), rgba(203,231,226,.02));
+    }
+    .room .panel{
+      padding:18px; border:1px solid rgba(255,255,255,.06); border-radius:16px; background:#0f1317;
+    }
+    .room .lead{margin:8px 0 14px; color:var(--text2); line-height:1.65}
+    .player-frame{
+      position:relative; overflow:hidden; border-radius:14px; background:#000;
+      border:1px solid var(--stroke);
+      box-shadow:0 10px 24px rgba(0,0,0,.35), 0 0 0 1px var(--fade) inset;
+    }
+    .gdrive-player{display:block; width:100%; height:120px; border:0}
+    .edge-fade{pointer-events:none; position:absolute; inset:0;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,.24), rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, rgba(0,0,0,.24)),
+        linear-gradient(to right, rgba(0,0,0,.16), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,.16));}
+    .altlinks{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 0}
+    .pill{display:inline-block; padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); color:var(--mist1); text-decoration:none}
+
+    .tools{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    .tools .btn{padding:8px 12px; font-weight:600}
+
+    /* Waves */
+    .waves{ width:100%; height:auto; margin: 12px auto 0; display:block; opacity:.9 }
+    .wave{ stroke-linejoin:round }
+    @media (prefers-reduced-motion:no-preference){
+      .wave.a{ animation: waveRun 12s linear infinite; }
+      .wave.b{ animation: waveRun 16s linear infinite reverse; }
+    }
+    @keyframes waveRun{ from{ stroke-dashoffset:0 } to{ stroke-dashoffset:480 } }
+
+    /* Responsive */
+    @media (max-width:980px){ .hub{grid-template-columns:1fr} .petals{grid-template-columns:1fr 1fr} .room{grid-template-columns:1fr} }
+    @media (max-width:640px){ .petals{grid-template-columns:1fr} header{flex-wrap:wrap} }
+  </style>
+</head>
+<body class="bg-breath">
+  <div class="wrap">
+    <div class="card">
+
+      <header>
+        <a class="logo" href="#/">
+          <span class="orb" aria-hidden="true"></span>
+          <span class="brand">LumenSound</span>
+        </a>
+        <span class="muted">· Sound & Light Rooms</span>
+      </header>
+
+      <!-- HUB (Mandir) -->
+      <main id="view-hub" class="view active">
+        <section class="hub">
+          <div class="hero">
+            <p class="eyebrow">Sound Mandir</p>
+            <h1 class="title">Портал комнат состояния</h1>
+            <p class="desc">Выберите комнату — каждая страница это микропространство звука и света: мягкие волны, дыхание и короткий трек. Ссылку на этот портал можно встроить в Google Sites как внешний URL.</p>
+            <div class="cta-row">
+              <button class="btn" data-goto="room/water">Войти в Воду</button>
+              <button class="btn ghost" data-goto="room/silence">Тишина</button>
+              <button class="btn ghost" data-goto="room/breath">Дыхание</button>
+              <button class="btn ghost" data-goto="room/light">Свет</button>
+            </div>
+          </div>
+
+          <div class="petals">
+            <div class="petal" data-goto="room/water">
+              <div class="glow"></div>
+              <h3>Water <span class="tag">мягкость</span></h3>
+              <small>поток, отпускание, прозрачность внимания</small>
+            </div>
+            <div class="petal" data-goto="room/silence">
+              <div class="glow"></div>
+              <h3>Silence <span class="tag">покой</span></h3>
+              <small>тихая опора, принятие</small>
+            </div>
+            <div class="petal" data-goto="room/breath">
+              <div class="glow"></div>
+              <h3>Breath <span class="tag">ритм</span></h3>
+              <small>мягкое удлинённое дыхание</small>
+            </div>
+            <div class="petal" data-goto="room/light">
+              <div class="glow"></div>
+              <h3>Light <span class="tag">свет</span></h3>
+              <small>пробуждение, ясность, тепло</small>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ROOM VIEW -->
+      <main id="view-room" class="view">
+        <section class="room">
+          <div class="panel">
+            <p class="eyebrow" id="room-eyebrow">LumenSound Room</p>
+            <h2 class="title" id="room-title">Комната</h2>
+            <p class="lead" id="room-lead">Описание состояния.</p>
+
+            <!-- Player: Google Drive preview (надежно) -->
+            <div class="player-frame" id="player-drive" hidden>
+              <iframe id="drive-iframe" class="gdrive-player" src="" allow="autoplay" loading="lazy" title="Audio preview"></iframe>
+              <div class="edge-fade" aria-hidden="true"></div>
+            </div>
+
+            <!-- Альтернатива: прямой audio URL (если есть) -->
+            <div class="player-frame" id="player-audio" hidden>
+              <audio id="audio-el" controls preload="none" style="width:100%; display:block; background:#14181a; border-radius:12px;"></audio>
+              <div class="edge-fade" aria-hidden="true"></div>
+            </div>
+
+            <div class="altlinks" id="altlinks"></div>
+
+            <div class="tools">
+              <button class="btn ghost" id="btn-back">← В центр</button>
+              <a class="btn" id="btn-next" href="#">Следующая комната →</a>
+            </div>
+
+            <svg class="waves" viewBox="0 0 1200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="w1" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stop-color="#CBE7E2" stop-opacity=".85"/>
+                  <stop offset="100%" stop-color="#A5D8D1" stop-opacity=".55"/>
+                </linearGradient>
+                <linearGradient id="w2" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stop-color="#A5D8D1" stop-opacity=".5"/>
+                  <stop offset="100%" stop-color="#CBE7E2" stop-opacity=".35"/>
+                </linearGradient>
+              </defs>
+              <path class="wave a" d="M0,80 C120,40 240,120 360,80 C480,40 600,120 720,80 C840,40 960,120 1080,80 C1140,60 1200,70 1200,70"
+                    fill="none" stroke="url(#w1)" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 18"/>
+              <path class="wave b" d="M0,110 C120,70 240,150 360,110 C480,70 600,150 720,110 C840,70 960,150 1080,110 C1140,90 1200,100 1200,100"
+                    fill="none" stroke="url(#w2)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 14"/>
+            </svg>
+          </div>
+
+          <aside class="panel">
+            <p class="eyebrow">Навигация</p>
+            <p class="desc">Комнаты как «лепестки»: двигайтесь по кругу или возвращайтесь в центр. Ссылки поддерживают прямой вход: отправьте гостю URL с хэшем комнаты.</p>
+            <div class="cta-row">
+              <a class="btn ghost" href="#/">Центр</a>
+              <a class="btn ghost" href="#/room/water">Water</a>
+              <a class="btn ghost" href="#/room/silence">Silence</a>
+              <a class="btn ghost" href="#/room/breath">Breath</a>
+              <a class="btn ghost" href="#/room/light">Light</a>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    /* ------- Simple hash router + rooms config ------- */
+    const rooms = [
+      {
+        slug: "water",
+        title: "Комната Вода · Water",
+        lead: "Мягкое течение, отпускание, прозрачность внимания.",
+        driveId: "1-dA7Rl6__9kA3c3RzFH0wEXL9oPB-Ev3", // ← подставьте FILE_ID Google Drive
+        directUrl: "", // ← если есть прямой mp3/wav, вставьте сюда
+      },
+      {
+        slug: "silence",
+        title: "Комната Тишина · Silence",
+        lead: "Тихая опора, принятие. Внимание как свет.",
+        driveId: "FILE_ID_SILENCE", // ← замените
+        directUrl: "",
+      },
+      {
+        slug: "breath",
+        title: "Комната Дыхание · Breath",
+        lead: "Мягкое удлинённое дыхание, свет на выдохе.",
+        driveId: "FILE_ID_BREATH", // ← замените
+        directUrl: "",
+      },
+      {
+        slug: "light",
+        title: "Комната Свет · Light",
+        lead: "Пробуждение, ясность, тепло. Мягкое сияние.",
+        driveId: "FILE_ID_LIGHT", // ← замените
+        directUrl: "",
+      },
+    ];
+
+    const viewHub = document.getElementById('view-hub');
+    const viewRoom = document.getElementById('view-room');
+    const roomEyebrow = document.getElementById('room-eyebrow');
+    const roomTitle = document.getElementById('room-title');
+    const roomLead = document.getElementById('room-lead');
+    const playerDrive = document.getElementById('player-drive');
+    const driveIframe = document.getElementById('drive-iframe');
+    const playerAudio = document.getElementById('player-audio');
+    const audioEl = document.getElementById('audio-el');
+    const altLinks = document.getElementById('altlinks');
+    const btnBack = document.getElementById('btn-back');
+    const btnNext = document.getElementById('btn-next');
+
+    // Hub buttons / petals -> navigate
+    document.addEventListener('click', (e)=>{
+      const el = e.target.closest('[data-goto]');
+      if(el){ location.hash = '#/' + el.dataset.goto; }
+    });
+    btnBack.addEventListener('click', ()=> location.hash = '#/');
+
+    function setView(isHub){
+      viewHub.classList.toggle('active', isHub);
+      viewRoom.classList.toggle('active', !isHub);
+    }
+
+    function loadRoom(slug){
+      const i = rooms.findIndex(r => r.slug === slug);
+      if(i === -1){ location.hash = '#/'; return; }
+      const room = rooms[i];
+      roomEyebrow.textContent = 'LumenSound · Room';
+      roomTitle.textContent = room.title;
+      roomLead.textContent = room.lead;
+
+      // Reset players
+      driveIframe.src = '';
+      audioEl.removeAttribute('src');
+      playerDrive.hidden = true;
+      playerAudio.hidden = true;
+      altLinks.innerHTML = '';
+
+      if(room.driveId){
+        const view = `https://drive.google.com/file/d/${room.driveId}/view`;
+        const preview = `https://drive.google.com/file/d/${room.driveId}/preview`;
+        const download = `https://drive.google.com/uc?export=download&id=${room.driveId}`;
+        playerDrive.hidden = false;
+        driveIframe.src = preview;
+
+        altLinks.innerHTML =
+          `<a class="pill" href="${view}" target="_blank" rel="noopener">Открыть в Google Drive</a>
+           <a class="pill" href="${download}" target="_blank" rel="noopener">Скачать трек</a>`;
+      }
+
+      if(room.directUrl){
+        playerAudio.hidden = false;
+        audioEl.src = room.directUrl; // должен быть прямой mp3/wav
+      }
+
+      // Next room link
+      const next = rooms[(i+1) % rooms.length];
+      btnNext.href = `#//room/${next.slug}`;
+    }
+
+    function router(){
+      const h = location.hash.replace(/^#\//,''); // "", "room/water"
+      if(!h){ setView(true); return; }
+      const [route, param] = h.split('/');
+      if(route === 'room' && param){
+        setView(false);
+        loadRoom(param);
+      } else {
+        setView(true);
+      }
+    }
+    window.addEventListener('hashchange', router);
+    router();
+  </script>
+</body>
+</html>
